@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { HomeComponent } from '../home/home.component';
 import { Reservation } from '../models/reservation';
 import { ReservationService } from '../reservation/reservation.service';
 
 @Component({
   selector: 'app-reservation-list',
-  imports: [RouterLink],
+  imports: [RouterLink, HomeComponent],
   templateUrl: './reservation-list.component.html',
   styleUrl: './reservation-list.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

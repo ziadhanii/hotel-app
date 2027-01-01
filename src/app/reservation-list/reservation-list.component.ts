@@ -1,30 +1,33 @@
-import {Component, OnInit} from '@angular/core';
-import {ReservationService} from '../reservation/reservation.service';
-import {Reservation} from '../models/reservation';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Reservation } from '../models/reservation';
+import { ReservationService } from '../reservation/reservation.service';
 
 @Component({
   selector: 'app-reservation-list',
+  imports: [RouterLink],
   templateUrl: './reservation-list.component.html',
-  styleUrls: ['./reservation-list.component.css']
+  styleUrl: './reservation-list.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReservationListComponent implements OnInit {
-  reservations: Reservation[] = [];
+  private readonly reservationService = inject(ReservationService);
 
-  constructor(private reservationService: ReservationService) {
-  }
+  readonly reservations = signal<Reservation[]>([]);
 
   ngOnInit(): void {
-    this.reservationService.getReservations().subscribe(reservations => {
-      this.reservations = reservations,
-        console.log(reservations);
-    });
+    this.loadReservations();
+  }
 
+  loadReservations(): void {
+    this.reservationService
+      .getReservations()
+      .subscribe((reservations) => this.reservations.set(reservations));
   }
 
   deleteReservation(id: string): void {
-    this.reservationService.deleteReservation(id).subscribe(() => {
-      console.log('Reservation deleted');
-    });
+    this.reservationService
+      .deleteReservation(id)
+      .subscribe(() => this.loadReservations());
   }
 }
-
